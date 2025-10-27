@@ -1,0 +1,149 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8" />
+    <title>General Report View</title>
+
+    <!-- Bootstrap 5 CSS CDN -->
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet" />
+
+    <!-- Add FontAwesome for Export Icon -->
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/5.15.3/css/all.min.css" rel="stylesheet" />
+
+    <!-- Add SheetJS for Excel export functionality -->
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.17.0/xlsx.full.min.js"></script>
+
+</head>
+
+<body>
+
+    <style>
+        /* New table styling */
+        body {
+            margin: 0;
+            font-family: var(--bs-body-font-family);
+            font-size: var(--bs-body-font-size);
+            font-weight: var(--bs-body-font-weight);
+            line-height: var(--bs-body-line-height);
+            color: #ffffff;
+            text-align: var(--bs-body-text-align);
+            background-color: #000000;
+            -webkit-text-size-adjust: 100%;
+            -webkit-tap-highlight-color: transparent;
+        }
+
+        table {
+            border-collapse: separate;
+            border-spacing: 0 10px;
+            width: 100%;
+            font-size: 16px;
+            color: #333;
+        }
+
+        thead th {
+            background: linear-gradient(90deg, #fbfbfb, #c0cfec);
+            color: white;
+            font-weight: 600;
+            padding: 12px 15px;
+            border-radius: 8px 8px 0 0;
+            text-align: center;
+        }
+
+        tbody tr {
+            background: #fff;
+            box-shadow: 0 2px 8px rgba(0, 0, 0, 0.1);
+            border-radius: 8px;
+            transition: background-color 0.3s ease;
+        }
+
+        tbody tr:hover {
+            background-color: #e7f0ff;
+        }
+
+        tbody td {
+            padding: 15px;
+            text-align: center;
+            font-weight: 500;
+            border: none;
+        }
+
+        h4 {
+            margin: 0;
+        }
+
+        /* Position the Export button */
+        .export-btn {
+            position: absolute;
+            top: 20px;
+            right: 20px;
+            font-size: 24px;
+            cursor: pointer;
+            color: #007bff;
+        }
+    </style>
+
+    <div class="container">
+        <div class="table-responsive" style="margin-top: 78px;">
+            <!-- Export to Excel button -->
+            <a class="btn btn-primary" href="/pass/list">
+                Back
+            </a>
+            <button class="export-btn" onclick="exportToExcel()">
+                <i class="fas fa-file-excel"></i> Export to Excel
+            </button>
+
+            <h1 style="text-align: center;">General Pass Report</h1>
+
+            <table id="data_tables" class="table">
+                <thead>
+                    <tr>
+                        <th>Sr. No.</th>
+                        <th>Event Name</th>
+                        <th>Company Name</th>
+                        <th>Number Of Persons</th>
+                        <th>Number Of Persons Left</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    <% if (event_name && event_name.length> 0) { %>
+                        <% event_name.forEach((event, index)=> { %>
+                            <tr>
+                                <td>
+                                    <%= index + 1 %>
+                                </td>
+                                <td>
+                                    <%= event.event_name %>
+                                </td>
+                                <td>
+                                    <%= event.c_name %>
+                                </td>
+                                <td>
+                                    <%= event.no_of_person %>
+                                </td>
+                                <td>
+                                    <%= event.no_of_person_left %>
+                                </td>
+                            </tr>
+                            <% }) %>
+                                <% } else { %>
+                                    <tr>
+                                        <td colspan="5" class="text-center">No data found</td>
+                                    </tr>
+                                    <% } %>
+                </tbody>
+            </table>
+        </div>
+    </div>
+
+    <script>
+        function exportToExcel() {
+            const table = document.getElementById('data_tables');
+            const wb = XLSX.utils.table_to_book(table, { sheet: "General Pass Report" });
+            XLSX.writeFile(wb, 'general_pass_report.xlsx');
+        }
+    </script>
+
+</body>
+
+</html>

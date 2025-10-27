@@ -1,0 +1,17 @@
+config:
+  target: "http://pass.emamumbai.com"  # Base URL for your tests
+  phases:
+    - duration: 60  # Test duration in seconds
+      arrivalRate: 30  # New virtual users per second
+
+scenarios:
+  - flow:
+      - post:
+          url: "/api_new/AppController/update_event_person_general_pass"  # API endpoint
+          json:
+            username: "admin"
+            password: "admin"
+            id: 269
+            type: "entry"
+          headers:
+            Content-Type: "application/json"

@@ -11,11 +11,18 @@
   "license": "ISC",
   "description": "",
   "dependencies": {
+    "axios": "^1.12.2",
     "body-parser": "^2.2.0",
     "csv-parser": "^3.2.0",
     "dotenv": "^17.2.2",
+    "ejs": "^3.1.10",
     "express": "^5.1.0",
+    "express-mysql-session": "^3.0.3",
+    "express-session": "^1.18.2",
+    "he": "^1.2.0",
     "json2csv": "^6.0.0-alpha.2",
-    "mysql2": "^3.15.0"
+    "mysql2": "^3.15.2",
+    "xlsx": "^0.18.5",
+    "xlsx-style": "^0.8.13"
   }
 }

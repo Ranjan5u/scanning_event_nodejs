@@ -1,0 +1,219 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>OTP Verification</title>
+    <style>
+        * {
+            box-sizing: border-box;
+        }
+
+        body {
+            margin: 0;
+            height: 100vh;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            background-color: #f9f9f9;
+        }
+
+        .title {
+            max-width: 400px;
+            margin: auto;
+            text-align: center;
+            font-family: "Poppins", sans-serif;
+        }
+
+        .title h3 {
+            font-weight: bold;
+        }
+
+        .title p {
+            font-size: 12px;
+            color: #118a44;
+        }
+
+        .title p.msg {
+            color: initial;
+            text-align: initial;
+            font-weight: bold;
+        }
+
+        .otp-input-fields {
+            margin: auto;
+            background-color: white;
+            box-shadow: 0px 0px 8px 0px #02025044;
+            max-width: 400px;
+            display: flex;
+            justify-content: center;
+            gap: 10px;
+            padding: 40px;
+        }
+
+        .otp-input-fields input {
+            height: 40px;
+            width: 40px;
+            background-color: transparent;
+            border-radius: 4px;
+            border: 1px solid #2f8f1f;
+            text-align: center;
+            outline: none;
+            font-size: 16px;
+        }
+
+        .otp-input-fields input::-webkit-outer-spin-button,
+        .otp-input-fields input::-webkit-inner-spin-button {
+            -webkit-appearance: none;
+            margin: 0;
+        }
+
+        /* Firefox */
+        .otp-input-fields input[type=number] {
+            -moz-appearance: textfield;
+        }
+
+        .otp-input-fields input:focus {
+            border-width: 2px;
+            border-color: #276a13;
+            /* darkened #2f8f1f by ~5% */
+            font-size: 20px;
+        }
+
+        .result {
+            max-width: 400px;
+            margin: auto;
+            padding: 24px;
+            text-align: center;
+        }
+
+        .result p {
+            font-size: 24px;
+            font-family: 'Antonio', sans-serif;
+            opacity: 1;
+            transition: color 0.5s ease;
+        }
+
+        .result p._ok {
+            color: green;
+        }
+
+        .result p._notok {
+            color: red;
+            border-radius: 3px;
+        }
+
+        .btn {
+            cursor: pointer;
+            padding: 12px 30px;
+            font-size: 16px;
+            font-weight: 600;
+            border: none;
+            border-radius: 30px;
+            background: linear-gradient(135deg, #28a745, #218838);
+            color: white;
+            box-shadow: 0 6px 15px rgba(40, 167, 69, 0.4);
+            transition: all 0.3s ease;
+            letter-spacing: 1px;
+            user-select: none;
+        }
+
+        .btn:hover {
+            background: linear-gradient(135deg, #218838, #1e7e34);
+            box-shadow: 0 8px 20px rgba(33, 136, 56, 0.6);
+            transform: translateY(-3px);
+        }
+
+        .btn:active {
+            transform: translateY(1px);
+            box-shadow: 0 4px 10px rgba(33, 136, 56, 0.4);
+        }
+    </style>
+</head>
+
+<body>
+
+    <form action="/pass/verify-otp" method="post" class="otp-form" name="otp-form">
+        <div class="title">
+            <h3>OTP VERIFICATION</h3>
+            <div class="error-message">
+                <% if (typeof error !=='undefined' ) { %>
+                    <p style="color: red;">
+                        <%= error %>
+                    </p>
+                    <% } %>
+            </div>
+        </div>
+        <div class="otp-input-fields">
+
+            <input type="number" class="otp__digit otp__field__1" maxlength="1" name="otp1" required />
+            <input type="number" class="otp__digit otp__field__2" maxlength="1" name="otp2" required />
+            <input type="number" class="otp__digit otp__field__3" maxlength="1" name="otp3" required />
+            <input type="number" class="otp__digit otp__field__4" maxlength="1" name="otp4" required />
+            <input type="number" class="otp__digit otp__field__5" maxlength="1" name="otp5" required />
+            <input type="number" class="otp__digit otp__field__6" maxlength="1" name="otp6" required />
+        </div>
+
+        <div class="result">
+            <button class="btn btn-primary">Verify</button>
+        </div>
+    </form>
+
+    <script src="https://code.jquery.com/jquery-3.6.0.min.js"></script>
+    <script>
+        $(function () {
+            var $otpInputs = $(".otp__digit");
+            var allowedKeys = "0123456789";
+
+            $otpInputs.on("keyup", function (e) {
+                var $current = $(this);
+                var classes = $current.attr("class").split(/\s+/);
+                var index = 1;
+                for (var c of classes) {
+                    if (c.indexOf("otp__field__") === 0) {
+                        index = parseInt(c.split("__")[2]);
+                        break;
+                    }
+                }
+
+                var key = e.key;
+                // If backspace and not first input, move focus to previous
+                if (e.keyCode === 8 && index > 1) {
+                    $current.prev(".otp__digit").focus();
+                    return;
+                }
+
+                // Only allow numbers and move focus to next input
+                if (allowedKeys.indexOf(key) !== -1) {
+                    $current.val(key); // Replace current value with key pressed
+
+                    if (index < 6) {
+                        $current.next(".otp__digit").focus();
+                    }
+                } else {
+                    // If invalid key, clear input
+                    $current.val("");
+                }
+
+                // Construct OTP string from all inputs
+                var finalKey = "";
+                $otpInputs.each(function () {
+                    finalKey += $(this).val();
+                });
+
+                var $otpDisplay = $("#_otp");
+                if (finalKey.length === 6 && !finalKey.includes("")) {
+                    $otpDisplay.removeClass("_notok").addClass("_ok");
+                    $otpDisplay.text(finalKey);
+                } else {
+                    $otpDisplay.removeClass("_ok").addClass("_notok");
+                    $otpDisplay.text(finalKey);
+                }
+            });
+        });
+    </script>
+
+</body>
+
+</html>

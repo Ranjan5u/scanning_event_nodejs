@@ -1,15 +1,12 @@
 import { Router } from "express";
-import pool from "../db.js";
 const router = Router();
-router.get("/qr", async (req, res) => {
-  try {
-    const [rows] = await pool.query("SELECT * FROM event_booking");
-    res.status(200).json(rows);
-
-    // res.send("router setup for qr...");
-  } catch (err) {
-    console.log("some err occured", err);
-  }
-});
-
+import { getSingleCompanyDetail, updateEventPerson, singleCompanyDetailGeneralPass, updateEventPersonGeneralPass, getScannerData, updateEventPersonFromEmaCard,sendOtp,refundOtpVerify } from "../controller/index.js";
+router.post("/get_single_company_detail", getSingleCompanyDetail);
+router.post("/update_event_person", updateEventPerson)
+router.post("/get_single_company_detail_general_pass", singleCompanyDetailGeneralPass)
+router.post("/update_event_person_general_pass", updateEventPersonGeneralPass)
+router.post("/get_scanner_data", getScannerData)
+router.post("/update_event_person_from_ema_card", updateEventPersonFromEmaCard)
+router.post("/send_otp", sendOtp)
+router.post("/verify_otp", refundOtpVerify)
 export default router;
